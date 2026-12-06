@@ -1,9 +1,12 @@
 # PathFinder AI Trader
 
 PathFinder AI Trader (PAT) is a safety-first, modular trading-analysis platform.
-The current product uses Telegram as its first control surface. It supports
-approval-based execution in a logged-in IQ Option Practice account while
-keeping real-money execution locked.
+The current product uses Telegram as its first control surface. The
+approval-based IQ Option Practice connector has a Chrome bundle blocker.
+Real-money execution is locked.
+
+Start with the [project handoff](PROJECT_HANDOFF.md) for the verified status,
+setup on another computer, current blockers, and next steps.
 
 ## Current Capabilities
 
@@ -13,9 +16,9 @@ keeping real-money execution locked.
   and candle-quality rules.
 - Firestore-backed Telegram candidate decisions and per-chat Demo controls for
   account target, stake, arming, disarming, and emergency stop.
-- Signed execution queue, localhost bridge, and Chrome extension that place an
-  individually approved order in IQ Option Practice and return verified
-  platform evidence to Telegram.
+- Signed execution queue, localhost bridge, and Chrome extension designed to
+  place individually approved Practice orders and report browser evidence to
+  Telegram. See the handoff for the current bundle blocker.
 - Trusted FastAPI authentication/profile boundary and Firebase adapters.
 - React/Vite dashboard and Flutter application shells.
 - IQ Option Practice connector with a local readiness/debug panel. It never
@@ -74,25 +77,26 @@ npm run build:extension
 
 ## Test with the real IQ Option Practice account
 
-Build and load `browser/iq-option-reader` as an unpacked Chrome extension. Sign
-in to IQ Option yourself, choose **Practice**, open the traderoom, and confirm
-the Pathfinder panel says `READY`. Then start the local bridge:
+Fix the Chrome bundle issue documented in the handoff before attempting an
+order. Build and load `browser/iq-option-reader` as an unpacked Chrome extension,
+then start the local bridge:
 
 ```powershell
 powershell.exe -ExecutionPolicy Bypass -File scripts\start_demo_bridge.ps1
 ```
 
-In Telegram, send `/mode` and choose Demo, then `/stake 1`, `/arm`, and
-`/scan`. Press **Accept & Queue** only when the live scanner produces a genuine
-candidate. Use `/execution_status` to confirm that the bridge is online and
+Sign in to IQ Option yourself, choose **Practice**, open the traderoom, and
+confirm the Pathfinder panel says `READY`. In Telegram, send `/mode` and choose
+Demo, then `/stake 1`, `/arm`, and `/scan`. Press **Accept & Queue** when the
+scanner presents a valid candidate. Use `/execution_status` to confirm that the bridge is online and
 `/emergency_stop` to stop new execution claims.
 
 ## Safety Boundary
 
 - Trade candidates are for manual review and are not financial advice.
-- A success receipt represents an IQ Option Practice order, not a local fake.
-- IQ Option has no public supported order API for this flow, so the connector
-  uses visible traderoom controls and fails closed if they change.
+- Compare any success receipt with the actual IQ Option Practice position.
+- The connector uses visible traderoom controls and needs validation against
+  the current IQ Option interface.
 - Real-account execution is hard-locked in the extension, local bridge, and
   cloud completion gate.
 - Secrets belong in ignored local environment files or Firebase Secret Manager.
